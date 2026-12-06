@@ -1,5 +1,5 @@
-import { Store } from "./store.js";
-import { seedItems, VENDOR_DEFAULTS } from "./seed.js";
+import { Store } from "./store.js?v=2";
+import { seedItems, VENDOR_DEFAULTS } from "./seed.js?v=2";
 
 /* ---------- Konstanten ---------- */
 const CHAPTERS = {

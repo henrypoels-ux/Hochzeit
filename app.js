@@ -1,10 +1,10 @@
-import { Store } from "./store.js?v=5";
-import { seedItems, VENDOR_DEFAULTS } from "./seed.js?v=5";
+import { Store } from "./store.js?v=6";
+import { seedItems, VENDOR_DEFAULTS } from "./seed.js?v=6";
 
 /* ---------- Konstanten ---------- */
 const CHAPTERS = {
   standesamt: { label: "Standesamt 2027", short: "Standesamt" },
-  trauung: { label: "Freie Trauung 2028", short: "Freie Trauung" },
+  trauung: { label: "Freie Trauung 2028", short: "Freie Trauung", m: "Trauung" },
 };
 const VIEWS = [
   { id: "uebersicht", label: "Übersicht", ico: "◎" },
@@ -214,7 +214,7 @@ function render() {
       <div class="topbar">
         <span class="brand-m show-m">H &amp; P</span>
         <div class="seg">${Object.entries(CHAPTERS).map(([k, c]) =>
-          `<button data-act="chapter" data-ch="${k}" class="${!isGlobal && ch === k ? "on" : ""}"><span class="hide-m">${c.label}</span><span class="show-m">${c.short}</span></button>`).join("")}
+          `<button data-act="chapter" data-ch="${k}" class="${!isGlobal && ch === k ? "on" : ""}"><span class="hide-m">${c.label}</span><span class="show-m">${c.m || c.short}</span></button>`).join("")}
           <button data-act="nav" data-view="spartopf" class="${isGlobal ? "on" : ""}">Spartopf</button></div>
         <span class="spacer"></span>
         <span class="userchip">${avatar(Store.user.name)}<span class="hide-m">${esc(Store.user.name)}</span>
@@ -316,9 +316,19 @@ function viewLocations(ch) {
       ["Pro Gast", l => { const g = num(l.data.angebot_gaeste) || plan; return l.data.angebot_summe && g ? eur(num(l.data.angebot_summe) / g) + `<div class="tiny muted">bei ${g} Gästen</div>` : "–"; }],
       ["Preise Website", l => l.data.preise_web ? `<div class="tiny" style="max-width:260px;white-space:pre-wrap;max-height:140px;overflow:auto">${esc(l.data.preise_web)}</div>` : "–"],
     ];
-    return head + `<div class="table-wrap compare"><table><thead><tr><th></th>${act.map(l => `<th class="clickable" data-act="open" data-kind="locations" data-id="${l.id}" style="min-width:170px;color:var(--ink);font-family:var(--serif);font-size:17px;text-transform:none;letter-spacing:0">${esc(l.data.name)}</th>`).join("")}</tr></thead>
+    const ranked = [...act].sort((a, b) => locScore(b).total - locScore(a).total);
+    const mobile = `<div class="show-m stack">${ranked.map(l => { const sc = locScore(l); const d = l.data; const g = num(d.angebot_gaeste) || plan;
+      return `<div class="card clickable" data-act="open" data-kind="locations" data-id="${l.id}">
+        <div class="row"><h3 style="flex:1">${esc(d.name)}</h3>${sc.total ? `<b style="${sc.total === best ? "color:var(--accent)" : ""}">${sc.total.toFixed(1)} ★</b>` : ""}</div>
+        <div class="row small" style="margin:4px 0 8px">${optBadge(LOC_STATUS, d.status)}${d.kapazitaet ? `<span class="muted">bis ${esc(d.kapazitaet)} Pers.</span>` : ""}</div>
+        ${CRITERIA.map(([c, lab], i) => `<div class="row small" style="padding:3px 0"><span style="flex:1">${lab}</span>${sc.per[i] ? stars(sc.per[i]) : `<span class="muted">–</span>`}</div>`).join("")}
+        <div class="divider" style="margin:8px 0"></div>
+        <div class="row small"><span style="flex:1">Angebot</span><b>${d.angebot_summe ? eur(d.angebot_summe) : "–"}</b></div>
+        ${d.angebot_summe && g ? `<div class="row small"><span style="flex:1">pro Gast (${g})</span><span>${eur(num(d.angebot_summe) / g)}</span></div>` : ""}
+      </div>`; }).join("")}</div>`;
+    return head + mobile + `<div class="table-wrap compare hide-m"><table><thead><tr><th></th>${act.map(l => `<th class="clickable" data-act="open" data-kind="locations" data-id="${l.id}" style="min-width:170px;color:var(--ink);font-family:var(--serif);font-size:17px;text-transform:none;letter-spacing:0">${esc(l.data.name)}</th>`).join("")}</tr></thead>
       <tbody>${rows.map(([lab, fn]) => `<tr><td class="small muted"><b>${lab}</b></td>${act.map(l => cell(l, fn)).join("")}</tr>`).join("")}</tbody></table></div>
-      <p class="small muted">Bewertet wird in der Location selbst (antippen). Jeder vergibt eigene Sterne, der Durchschnitt zählt.</p>`;
+      <p class="small muted hide-m">Bewertet wird in der Location selbst (antippen). Jeder vergibt eigene Sterne, der Durchschnitt zählt.</p>`;
   }
   return head + `<div class="cards">${locs.map(l => {
     const s = locScore(l); const d = l.data;
@@ -441,16 +451,16 @@ function viewKosten(ch) {
     ${sources.map(s => `<div class="row small" style="margin-top:6px"><span style="flex:1">${esc(s.data.name)} ${optBadge(s.kind === "locations" ? LOC_STATUS : VEN_STATUS, s.data.status)}</span><b>${eur(s.data.angebot_summe)}</b>
       <button class="btn sm" data-act="to-cost" data-id="${s.id}">In Kosten übernehmen</button></div>`).join("")}</div>` : ""}
   <p class="small muted section" style="margin-bottom:8px">Positionen mit <span class="badge b-amber">Richtwert</span> sind Schätzungen als Platzhalter – einfach antippen und anpassen.</p>
-  <div class="table-wrap"><table><thead><tr><th>Position</th><th class="num">Geplant</th><th class="num">Angebot</th><th class="num">Bezahlt</th><th class="hide-m">Fällig</th></tr></thead>
+  <div class="table-wrap mcards"><table><thead><tr><th>Position</th><th class="num">Geplant</th><th class="num">Angebot</th><th class="num">Bezahlt</th><th class="hide-m">Fällig</th></tr></thead>
   <tbody>${cats.map(cat => {
     const items = costs.filter(c => (c.data.kategorie || "Sonstiges") === cat);
     return `<tr class="cat-row"><td>${esc(cat)}</td><td class="num">${eur(sum(items, c => c.data.geplant))}</td><td class="num">${eur(sum(items, costEff))}</td><td class="num">${eur(sum(items, c => c.data.bezahlt))}</td><td class="hide-m"></td></tr>` +
       items.map(c => { const d = c.data; return `<tr class="clickrow" data-act="open" data-kind="kosten" data-id="${c.id}">
         <td>${esc(d.bezeichnung)} ${d.richtwert ? `<span class="badge b-amber">Richtwert</span>` : ""} ${d.optional ? `<span class="badge b-grey">optional</span>` : ""}${(d.docs || []).length ? " 📎" : ""}</td>
-        <td class="num">${hasNum(d.geplant) ? eur(d.geplant) : "–"}</td><td class="num">${hasNum(d.angebot) ? eur(d.angebot) : "–"}</td>
-        <td class="num">${num(d.bezahlt) ? eur(d.bezahlt) : "–"}</td><td class="hide-m small">${fmtDate(d.faellig)}</td></tr>`; }).join("");
+        <td class="num" data-l="Geplant">${hasNum(d.geplant) ? eur(d.geplant) : "–"}</td><td class="num" data-l="Angebot">${hasNum(d.angebot) ? eur(d.angebot) : "–"}</td>
+        <td class="num" data-l="Bezahlt">${num(d.bezahlt) ? eur(d.bezahlt) : "–"}</td><td class="hide-m small">${fmtDate(d.faellig)}</td></tr>`; }).join("");
   }).join("")}</tbody>
-  <tfoot><tr><td>Summe</td><td class="num">${eur(tot.g)}</td><td class="num">${eur(tot.e)}</td><td class="num">${eur(tot.b)}</td><td class="hide-m"></td></tr></tfoot></table></div>`;
+  <tfoot><tr><td>Summe</td><td class="num" data-l="Geplant">${eur(tot.g)}</td><td class="num" data-l="Erwartet">${eur(tot.e)}</td><td class="num" data-l="Bezahlt">${eur(tot.b)}</td><td class="hide-m"></td></tr></tfoot></table></div>`;
 }
 
 /* ---------- Aufgaben ---------- */

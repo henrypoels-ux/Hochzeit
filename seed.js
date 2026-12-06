@@ -46,14 +46,8 @@ export function seedItems() {
 Preise stehen evtl. in der Hochzeitsbroschüre 2025 (PDF auf der Website).
 Quellen: schloss-walbeck.de/hochzeit, /feiern/raeumlichkeiten, /agb; bridebook.com`,
       notizen: "Bei der Besichtigung fragen: Raummiete 2028, Mindestumsatz, Endzeit/Sperrstunde, eigener DJ erlaubt, Preise Zimmer." } },
-    { kind: "locations", chapter: F, data: {
-      name: "Neimershof", art: "", status: "angefragt", ort: "Kempen-St. Hubert",
-      preise_web: "Recherche vom 06.12.2026: Online wurde unter diesem Namen weder eine Website noch eine Preisangabe gefunden. Bitte Schreibweise prüfen oder Link/Adresse ergänzen, dann recherchiere ich neu.",
-      notizen: "" } },
-    { kind: "locations", chapter: F, data: {
-      name: "Wasserschloss Neeshof", art: "", status: "angefragt", ort: "Tönisvorst",
-      preise_web: "Recherche vom 06.12.2026: Online wurde unter diesem Namen weder eine Website noch eine Preisangabe gefunden. Bitte Schreibweise prüfen oder Link/Adresse ergänzen, dann recherchiere ich neu.",
-      notizen: "" } },
+    { kind: "locations", chapter: F, data: {"name": "Neimeshof", "art": "Komplett (Trauung + Feier)", "status": "angefragt", "ort": "Stadtfeld 32, 47906 Kempen-St. Hubert", "url": "https://www.neimeshof.de", "kapazitaet": 85, "kontakt": "info@neimeshof.de, 02152 961710 (Annekatrin & Alexander Louven)", "preise_web": "Recherche vom 06.12.2026 (neimeshof.de/location/preise und /location-konzept)\n• Raummiete 4.750 € inkl. MwSt. (gilt für neue Buchungen ab 15.11.2026). Enthalten: freie Trauung auf der Streuobstwiese, Mobiliar, Gläser, Kaffeeservice, Musikanlage, Kühlhaus, Endreinigung\n• Caterer und Getränke frei wählbar, kein Kork- oder Krümelgeld. Richtwerte der Location: Buffet 45–60 € p. P., Getränke unter 15 € p. P.\n• Service Pflicht: 48 € pro Stunde und Kraft, 1 Kraft je 20 Gäste\n• Preisbeispiel der Location: 80 Gäste ≈ 11.870 € (≈ 148 € p. P.), 60 Gäste ≈ 10.090 €; Deko vom Hof ca. 1.900 € extra, DJ extern\n• Max. 85 Gäste inkl. Kinder (jeder braucht einen Sitzplatz)\n• Musik bis 4 Uhr, kein Feuerwerk, kein Konfetti; Aufbau ab 9 Uhr am Tag, Abholung bis 14 Uhr am Folgetag\n• Exklusiv nur für euch, denkmalgeschützter Vierkanthof mit Wassergraben, keine Übernachtung vor Ort", "notizen": "Achtung: max. 85 Gäste inkl. Kinder – geplant sind ca. 90."} },
+    { kind: "locations", chapter: F, data: {"name": "Wasserschloss Haus Neersdonk", "art": "Trauung", "status": "angefragt", "ort": "Haus Neersdonk 1, 47918 Tönisvorst", "url": "https://www.haus-neersdonk.de/hochzeit", "kontakt": "verwaltung@haus-neersdonk.de, 02156 7102 oder 0151 23096969 (Mo 9–12 + 18–19, Di–Sa 9–12 Uhr)", "preise_web": "Recherche vom 06.12.2026 (haus-neersdonk.de/hochzeit). Gemeint war vermutlich dieses Wasserschloss – unter „Neeshof“ gibt es nichts.\n• Vor allem Trauort: standesamtliche Trauung im Festsaal (Standesamt Tönisvorst) ab 395 €, ab Jan. 2027 ab 495 € – 22 Sitzplätze, 1 Stunde, Musik digital\n• Verlängerung je angefangene 30 Min. 49 €; Fr/Sa-Termine, Candlelight- und Mittsommer-Trauung mit Aufpreis\n• Freie Trauung unter freiem Himmel möglich (Pyramiden-Pavillons, Festsaal als Schlechtwetter-Plan)\n• Optional: Sektempfang im Schlosshof (Getränke selbst mitbringen, Gläser gegen Gebühr), Stehtische, Pavillon mit Holzboden, Zelt, Kaffee & Kuchen – Preise auf Anfrage\n• Einen Saal für Dinner und Party mit 90 Gästen nennt die Website nicht", "notizen": "Eher Ort für die Trauung + Sektempfang; die Feier bräuchte vermutlich eine zweite Location. Bei der Besichtigung klären."} },
 
     // Kosten Standesamt (Richtwerte für ca. 12 Personen)
     C(S, "Trauung & Formalitäten", "Trauungsgebühr Standesamt Sölden", 300, "Gebühren beim Standesamt erfragen"),
@@ -118,7 +112,7 @@ Quellen: schloss-walbeck.de/hochzeit, /feiern/raeumlichkeiten, /agb; bridebook.c
     T(S, "Nachbeurkundung beim Standesamt Straelen", "2027-12-31"),
 
     // Aufgaben Freie Trauung (Fristen grob für Sommer 2028 – anpassen, sobald das Datum steht)
-    T(F, "Locations besichtigen: Schloss Walbeck, Neimershof, Wasserschloss Neeshof", "2027-01-31"),
+    T(F, "Locations besichtigen: Schloss Walbeck, Neimeshof, Haus Neersdonk", "2027-01-31"),
     T(F, "Datum festlegen", "2027-02-28"),
     T(F, "Location buchen", "2027-03-31"),
     T(F, "Trauredner/in buchen", "2027-06-30"),

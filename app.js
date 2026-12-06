@@ -1,5 +1,5 @@
-import { Store } from "./store.js?v=2";
-import { seedItems, VENDOR_DEFAULTS } from "./seed.js?v=2";
+import { Store } from "./store.js?v=3";
+import { seedItems, VENDOR_DEFAULTS } from "./seed.js?v=3";
 
 /* ---------- Konstanten ---------- */
 const CHAPTERS = {
@@ -885,15 +885,17 @@ function openMore() {
 function viewLogin(msg = "") {
   $("#app").innerHTML = `<div class="login"><div class="card"><h1>Henry &amp; Paula</h1><p class="muted" style="margin-top:0">Hochzeitsplaner – bitte anmelden</p>
     <label class="f"><span>E-Mail</span><input type="email" id="l-mail" autocomplete="email"></label>
-    <label class="f"><span>Passwort (optional)</span><input type="password" id="l-pw" autocomplete="current-password" placeholder="leer lassen = Login-Link per E-Mail"></label>
+    <label class="f" id="l-pw-wrap" style="display:none"><span>Passwort</span><input type="password" id="l-pw" autocomplete="off"></label>
+    <p class="small muted" style="margin-top:-4px">Ihr bekommt einen Login-Link per E-Mail. <a href="#" id="l-pw-toggle">Mit Passwort anmelden</a></p>
     <button class="btn primary" id="l-go" style="width:100%;justify-content:center">Anmelden</button>
     <p class="small ${msg.startsWith("✓") ? "" : "muted"}" id="l-msg">${esc(msg)}</p></div></div>`;
   const go = async () => {
-    const m = $("#l-mail").value.trim(), p = $("#l-pw").value; if (!m) return;
+    const m = $("#l-mail").value.trim(), p = $("#l-pw-wrap").style.display === "none" ? "" : $("#l-pw").value; if (!m) return;
     $("#l-msg").textContent = "…";
     try { const r = await Store.login(m, p); if (r === "sent") $("#l-msg").textContent = "✓ Login-Link ist unterwegs – bitte E-Mail öffnen und auf dem gleichen Gerät antippen."; }
     catch (err) { $("#l-msg").textContent = "Fehler: " + err.message; }
   };
+  $("#l-pw-toggle").onclick = e => { e.preventDefault(); $("#l-pw-wrap").style.display = ""; e.target.parentElement.style.display = "none"; $("#l-pw").focus(); };
   $("#l-go").onclick = go; $("#l-pw").onkeydown = e => { if (e.key === "Enter") go(); };
 }
 function viewPickName() {

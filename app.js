@@ -1,5 +1,5 @@
-import { Store } from "./store.js?v=3";
-import { seedItems, VENDOR_DEFAULTS } from "./seed.js?v=3";
+import { Store } from "./store.js?v=4";
+import { seedItems, VENDOR_DEFAULTS } from "./seed.js?v=4";
 
 /* ---------- Konstanten ---------- */
 const CHAPTERS = {
@@ -218,7 +218,7 @@ function render() {
           <button data-act="nav" data-view="spartopf" class="${isGlobal ? "on" : ""}">Spartopf</button></div>
         <span class="spacer"></span>
         <span class="userchip">${avatar(Store.user.name)}<span class="hide-m">${esc(Store.user.name)}</span>
-          <button class="iconbtn" data-act="logout" title="Abmelden">⎋</button></span>
+          ${Store.mode === "supabase" ? `<button class="iconbtn" data-act="setpw" title="Passwort festlegen">🔑</button>` : ""}<button class="iconbtn" data-act="logout" title="Abmelden">⎋</button></span>
       </div>
       ${Store.mode === "demo" ? `<div class="demo-banner"><b>Demo-Modus:</b> Daten liegen nur in diesem Browser. Sobald Supabase verbunden ist, teilt ihr alles live zwischen Handy und Laptop.</div>` : ""}
       ${body}
@@ -818,6 +818,7 @@ document.addEventListener("click", async e => {
   if (a === "nav") return go(ch, t.dataset.view);
   if (a === "go") { location.hash = t.dataset.href; return; }
   if (a === "logout") return Store.logout();
+  if (a === "setpw") return openSetPassword();
   if (a === "open") { const id = t.dataset.id; if (!id && t.dataset.kind) return openForm(t.dataset.kind, null, t.dataset.ch || ch); return openForm(t.dataset.kind, id, t.dataset.ch || ch); }
   if (a === "new") { const preset = t.dataset.preset ? JSON.parse(t.dataset.preset) : {}; return openForm(t.dataset.kind, null, t.dataset.ch || ch, preset); }
   if (a === "locmode") { state.locMode = t.dataset.m; return render(); }
@@ -878,8 +879,30 @@ function openMore() {
     <div class="modal-body"><nav class="nav">
     ${VIEWS.filter(v => !["uebersicht", "locations", "gaeste", "kosten"].includes(v.id)).map(v => `<a href="#/${ch}/${v.id}" data-mact="close"><span class="ico">${v.ico}</span>${v.label}</a>`).join("")}
     <a href="#/spartopf" data-mact="close"><span class="ico">◍</span>Budget &amp; Spartopf</a></nav>
-    <div class="divider"></div><div class="small muted">Angemeldet als ${esc(Store.user.name)}</div></div></div></div>`;
+    <div class="divider"></div><div class="small muted">Angemeldet als ${esc(Store.user.name)}</div>
+    ${Store.mode === "supabase" ? `<button class="btn sm" style="margin-top:8px" data-mact="close" onclick="setTimeout(()=>window.__setpw(),0)">🔑 Passwort festlegen</button>` : ""}</div></div></div>`;
 }
+
+function openSetPassword() {
+  state.modalOpen = true; modal = { kind: "_pw" };
+  $("#modal-root").innerHTML = `<div class="modal-bg" data-mact="bg"><div class="modal" style="max-width:420px"><div class="modal-head"><h2>Passwort festlegen</h2><button class="iconbtn" data-mact="close" style="font-size:20px">✕</button></div>
+    <div class="modal-body"><p class="small muted" style="margin-top:0">Danach könnt ihr euch auf jedem Gerät mit E-Mail und Passwort anmelden – ohne Login-Link.</p>
+    <label class="f"><span>Neues Passwort (mind. 8 Zeichen)</span><input type="password" id="pw1" autocomplete="new-password"></label>
+    <label class="f"><span>Wiederholen</span><input type="password" id="pw2" autocomplete="new-password"></label>
+    <p class="small" id="pw-msg"></p></div>
+    <div class="modal-foot"><span class="spacer"></span><button class="btn" data-mact="close">Abbrechen</button><button class="btn primary" id="pw-save">Speichern</button></div></div></div>`;
+  $("#pw-save").onclick = async () => {
+    const a = $("#pw1").value, b = $("#pw2").value, msg = $("#pw-msg");
+    if (a.length < 8) { msg.textContent = "Bitte mindestens 8 Zeichen."; return; }
+    if (a !== b) { msg.textContent = "Die Passwörter stimmen nicht überein."; return; }
+    msg.textContent = "…";
+    const { error } = await Store.client.auth.updateUser({ password: a });
+    if (error) { msg.textContent = "Fehler: " + error.message; return; }
+    closeModal(); toast("Passwort gespeichert");
+  };
+  setTimeout(() => $("#pw1").focus(), 0);
+}
+window.__setpw = openSetPassword;
 
 /* ---------- Start ---------- */
 function viewLogin(msg = "") {

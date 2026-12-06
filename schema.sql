@@ -25,6 +25,8 @@ create table if not exists public.items (
   updated_by text
 );
 create index if not exists items_kind_chapter on public.items (kind, chapter);
+grant select, insert, update, delete on public.items to authenticated;
+grant select on public.members to authenticated;
 
 -- 3) Hilfsfunktionen
 create or replace function public.is_member() returns boolean

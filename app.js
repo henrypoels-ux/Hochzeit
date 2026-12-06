@@ -1,5 +1,5 @@
-import { Store } from "./store.js?v=4";
-import { seedItems, VENDOR_DEFAULTS } from "./seed.js?v=4";
+import { Store } from "./store.js?v=5";
+import { seedItems, VENDOR_DEFAULTS } from "./seed.js?v=5";
 
 /* ---------- Konstanten ---------- */
 const CHAPTERS = {
@@ -805,6 +805,8 @@ document.addEventListener("change", async e => {
 document.addEventListener("keydown", e => {
   if (!modal) return;
   if (e.key === "Escape") closeModal();
+  if (e.key === "Enter" && modal.kind === "_pw") { e.preventDefault(); $("#pw-save")?.click(); return; }
+  if (e.key === "Enter" && modal.kind.startsWith("_")) return;
   if (e.key === "Enter" && e.target.tagName === "INPUT" && e.target.type !== "file" && !e.target.dataset.beg) { e.preventDefault(); saveModal(); }
 });
 

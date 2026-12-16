@@ -164,7 +164,7 @@ function stars(v, max = 5) { const r = Math.round(v); let s = ""; for (let i = 1
 const avg = arr => { const a = arr.filter(x => x > 0); return a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0; };
 
 /* ---------- Zustand & Routing ---------- */
-const state = { chapter: "trauung", view: "uebersicht", locMode: "karten", gFilter: { q: "", status: "alle", zu: "", gruppe: "", rsvp: "" }, tFilter: "offen", modalOpen: false, pendingRender: false };
+const state = { chapter: "trauung", view: "uebersicht", locMode: "karten", gFilter: { q: "", status: "alle", zu: "", gruppe: "", rsvp: "" }, sel: null, tFilter: "offen", modalOpen: false, pendingRender: false };
 
 function parseHash() {
   const h = location.hash.replace(/^#\/?/, "").split("/");
@@ -173,7 +173,7 @@ function parseHash() {
   state.view = VIEWS.some(v => v.id === h[1]) ? h[1] : "uebersicht";
 }
 const go = (chapter, view) => { location.hash = view === "spartopf" ? "#/spartopf" : `#/${chapter}/${view}`; };
-window.addEventListener("hashchange", () => { parseHash(); render(); window.scrollTo(0, 0); });
+window.addEventListener("hashchange", () => { state.sel = null; parseHash(); render(); window.scrollTo(0, 0); });
 
 /* ---------- Daten-Shortcuts ---------- */
 const kapitel = ch => Store.list("kapitel", ch)[0];
@@ -366,11 +366,13 @@ function viewGaeste(ch) {
   const groups = [...new Set([...GUEST_GROUPS, ...all.map(g => g.data.gruppe).filter(Boolean)])];
   const zuStats = ["Henry", "Paula", "Beide"].map(z => { const gs = all.filter(g => g.data.gehoert_zu === z && g.data.status !== "raus"); return [z, sum(gs.filter(g => g.data.status === "sicher"), personsOf), sum(gs.filter(g => g.data.status === "fraglich"), personsOf)]; });
   const max = Math.max(plan, pS + pF, 1);
+  const sel = state.sel; if (sel) for (const id of [...sel]) if (!all.some(g => g.id === id)) sel.delete(id);
   const other = ch === "trauung" ? "standesamt" : "trauung";
   const importable = Store.list("gaeste", other).filter(g => g.data.status !== "raus" && !all.some(x => (x.data.name || "").trim().toLowerCase() === (g.data.name || "").trim().toLowerCase()));
 
   return `
   <div class="page-head"><h1>Gäste</h1><span class="spacer"></span>
+    <button class="btn sm ${sel ? "on" : ""}" data-act="gsel-mode">${sel ? "✕ Auswahl beenden" : "☑ Mehrere markieren"}</button>
     ${importable.length ? `<button class="btn sm" data-act="import-guests" data-from="${other}">↻ ${importable.length} aus ${CHAPTERS[other].short} übernehmen</button>` : ""}
     <button class="btn primary" data-act="new" data-kind="gaeste">+ Gast</button></div>
   <div class="grid g4">
@@ -399,14 +401,27 @@ function viewGaeste(ch) {
     <select data-gf="gruppe"><option value="">Alle Gruppen</option>${groups.map(z => `<option ${f.gruppe === z ? "selected" : ""}>${esc(z)}</option>`).join("")}</select>
     <select data-gf="rsvp"><option value="">Alle Zusagen</option>${RSVP.map(([v, l]) => `<option value="${v}" ${f.rsvp === v ? "selected" : ""}>${l}</option>`).join("")}</select>
   </div>
+  ${sel ? `<div class="bulkbar card">
+    <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">
+      <b>${sel.size} ausgewählt</b>
+      <button class="btn sm" data-act="gsel-all" data-ids="${list.map(g => g.id).join(",")}">Alle ${list.length} sichtbaren</button>
+      <button class="btn sm ghost" data-act="gsel-none">Keine</button>
+    </div>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px">
+      <select data-bulk="status"><option value="">Dabei? ändern …</option>${G_STATUS.map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select>
+      <select data-bulk="gehoert_zu"><option value="">Gehört zu ändern …</option>${[["Henry", "Henry"], ["Paula", "Paula"], ["Beide", "Beiden"]].map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select>
+      <select data-bulk="gruppe"><option value="">Gruppe ändern …</option>${groups.map(z => `<option>${esc(z)}</option>`).join("")}</select>
+      <select data-bulk="rsvp"><option value="">Zusage ändern …</option>${RSVP.map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select>
+      <button class="btn sm primary" data-act="gsel-copy" data-to="${other}" ${sel.size ? "" : "disabled"}>→ zu ${CHAPTERS[other].short} hinzufügen</button>
+    </div></div>` : ""}
   <div class="card" style="padding:0">${list.length ? list.map(g => {
     const d = g.data; const p = personsOf(g);
     const extra = [(d.begleitung || []).length ? "mit " + d.begleitung.map(b => b.name || "Begleitung").join(", ") : "", num(d.kinder) ? `${num(d.kinder)} Kind${num(d.kinder) > 1 ? "er" : ""}` : ""].filter(Boolean).join(" · ");
-    return `<div class="guest-row" data-act="open" data-kind="gaeste" data-id="${g.id}">
-      ${avatar(d.gehoert_zu || "Beide")}
+    return `<div class="guest-row ${sel && sel.has(g.id) ? "selected" : ""}" ${sel ? `data-act="gsel" data-id="${g.id}"` : `data-act="open" data-kind="gaeste" data-id="${g.id}"`}>
+      ${sel ? `<span class="selbox">${sel.has(g.id) ? "✓" : ""}</span>` : ""}${avatar(d.gehoert_zu || "Beide")}
       <div class="grow"><div class="name">${esc(d.name)}${p > 1 ? ` <span class="muted small">(${p} P.)</span>` : ""}</div>
         <div class="sub">${esc([extra, d.gruppe].filter(Boolean).join(" · "))}${d.rsvp && d.rsvp !== "offen" ? " · " + optLabel(RSVP, d.rsvp) : ""} · ${d.gehoert_zu === "Beide" || !d.gehoert_zu ? "gehört zu Beiden" : "gehört zu " + esc(d.gehoert_zu)}</div></div>
-      <div class="status-toggle" data-stop="1">${G_STATUS.map(([v, l]) => `<button class="${v} ${d.status === v ? "on" : ""}" data-act="gstatus" data-id="${g.id}" data-v="${v}" title="${l}">${v === "sicher" ? "✓" : v === "fraglich" ? "?" : "✕"}</button>`).join("")}</div>
+      ${sel ? `<span class="badge-st ${d.status}">${optLabel(G_STATUS, d.status)}</span>` : `<div class="status-toggle" data-stop="1">${G_STATUS.map(([v, l]) => `<button class="${v} ${d.status === v ? "on" : ""}" data-act="gstatus" data-id="${g.id}" data-v="${v}" title="${l}">${v === "sicher" ? "✓" : v === "fraglich" ? "?" : "✕"}</button>`).join("")}</div>`}
     </div>`;
   }).join("") : `<div class="empty" style="margin:14px">${all.length ? "Keine Treffer für diesen Filter." : "Noch keine Gäste eingetragen."}</div>`}</div>`;
 }
@@ -836,6 +851,20 @@ document.addEventListener("click", async e => {
   if (a === "locmode") { state.locMode = t.dataset.m; return render(); }
   if (a === "gf") { state.gFilter[t.dataset.k] = t.dataset.v; return render(); }
   if (a === "tf") { state.tFilter = t.dataset.v; return render(); }
+  if (a === "gsel-mode") { state.sel = state.sel ? null : new Set(); return render(); }
+  if (a === "gsel") { if (!state.sel) return; const id = t.dataset.id; state.sel.has(id) ? state.sel.delete(id) : state.sel.add(id); return render(); }
+  if (a === "gsel-all") { (t.dataset.ids || "").split(",").filter(Boolean).forEach(id => state.sel.add(id)); return render(); }
+  if (a === "gsel-none") { state.sel.clear(); return render(); }
+  if (a === "gsel-copy") {
+    const to = t.dataset.to; const gs = [...state.sel].map(id => Store.get(id)).filter(Boolean); if (!gs.length) return;
+    const have = new Set(Store.list("gaeste", to).map(g => (g.data.name || "").trim().toLowerCase()));
+    const add = gs.filter(g => !have.has((g.data.name || "").trim().toLowerCase()))
+      .map(g => { const d = JSON.parse(JSON.stringify(g.data)); delete d.tisch; d.rsvp = "offen"; return { kind: "gaeste", chapter: to, data: d }; });
+    if (add.length) await Store.saveMany(add);
+    const skipped = gs.length - add.length;
+    toast(`${add.length} Gäste bei ${CHAPTERS[to].short} eingetragen${skipped ? ` (${skipped} schon vorhanden)` : ""}`);
+    state.sel.clear(); return render();
+  }
   if (a === "gstatus") {
     e.stopPropagation(); const g = Store.get(t.dataset.id); if (!g || g.data.status === t.dataset.v) return;
     await Store.save({ ...g, data: { ...g.data, status: t.dataset.v } }); return render();
@@ -867,6 +896,13 @@ document.addEventListener("change", async e => {
   if (modal) return;
   const t = e.target;
   if (t.dataset.gf) { state.gFilter[t.dataset.gf] = t.value; return render(); }
+  if (t.dataset.bulk) {
+    const key = t.dataset.bulk, val = t.value; if (!val || !state.sel) return;
+    const gs = [...state.sel].map(id => Store.get(id)).filter(Boolean);
+    if (!gs.length) { t.value = ""; return toast("Erst Gäste markieren"); }
+    await Promise.all(gs.map(g => Store.save({ ...g, data: { ...g.data, [key]: val } })));
+    toast(`${gs.length} Gäste geändert`); return render();
+  }
   if (t.dataset.act === "seat" && t.value) { const g = Store.get(t.dataset.id); await Store.save({ ...g, data: { ...g.data, tisch: t.value } }); return render(); }
 });
 document.addEventListener("input", e => {

@@ -231,3 +231,18 @@ tr.cat-row td{background:#f6f1ea;font-weight:600;font-size:13px}
   .mcards tfoot td{font-weight:600}
 }
 @media (min-width: 861px){ .show-m{display:none !important} }
+
+/* Mehrfachauswahl Gäste */
+.btn.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.bulkbar{position:sticky;bottom:10px;z-index:20;padding:12px;margin:0 0 12px;box-shadow:0 6px 24px rgba(0,0,0,.18);order:0}
+.bulkbar select{font-size:13px;padding:6px 8px;max-width:100%}
+.guest-row.selected{background:#eef4ee}
+.selbox{flex:none;width:22px;height:22px;border:2px solid var(--line);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;background:var(--card)}
+.guest-row.selected .selbox{background:var(--accent);border-color:var(--accent)}
+.badge-st{flex:none;font-size:12px;padding:3px 9px;border-radius:999px;background:#eee;color:var(--muted)}
+.badge-st.sicher{background:var(--accent);color:#fff}.badge-st.fraglich{background:var(--amber);color:#fff}
+.bulkbar .row + .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bulkbar .row + .row .btn{grid-column:1/-1;justify-content:center}
+.bulkbar select{width:100%}
+@media(max-width:760px){.bulkbar{bottom:72px;padding:10px}}
+body{overflow-x:clip}

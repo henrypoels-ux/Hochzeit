@@ -405,7 +405,7 @@ function viewGaeste(ch) {
     return `<div class="guest-row" data-act="open" data-kind="gaeste" data-id="${g.id}">
       ${avatar(d.gehoert_zu || "Beide")}
       <div class="grow"><div class="name">${esc(d.name)}${p > 1 ? ` <span class="muted small">(${p} P.)</span>` : ""}</div>
-        <div class="sub">${esc([extra, d.gruppe].filter(Boolean).join(" · "))}${d.rsvp && d.rsvp !== "offen" ? " · " + optLabel(RSVP, d.rsvp) : ""} · von ${esc(g.created_by || "?")}</div></div>
+        <div class="sub">${esc([extra, d.gruppe].filter(Boolean).join(" · "))}${d.rsvp && d.rsvp !== "offen" ? " · " + optLabel(RSVP, d.rsvp) : ""} · ${d.gehoert_zu === "Beide" || !d.gehoert_zu ? "gehört zu Beiden" : "gehört zu " + esc(d.gehoert_zu)}</div></div>
       <div class="status-toggle" data-stop="1">${G_STATUS.map(([v, l]) => `<button class="${v} ${d.status === v ? "on" : ""}" data-act="gstatus" data-id="${g.id}" data-v="${v}" title="${l}">${v === "sicher" ? "✓" : v === "fraglich" ? "?" : "✕"}</button>`).join("")}</div>
     </div>`;
   }).join("") : `<div class="empty" style="margin:14px">${all.length ? "Keine Treffer für diesen Filter." : "Noch keine Gäste eingetragen."}</div>`}</div>`;
